@@ -111,7 +111,7 @@ Build the Silent Reel browser application incrementally, starting from the proje
 - [x] 13. Checkpoint — ensure segmentation and timeline tests pass
   - Run `npm test` and confirm all tests in `tests/segmentation*.ts` and `tests/timeline*.ts` pass.
 
-- [ ] 14. Implement `decodeAudio()` in `src/audio/decode.ts`
+- [x] 14. Implement `decodeAudio()` in `src/audio/decode.ts`
   - Accept a `File` and return a `Promise<Float32Array>` of 16 kHz mono PCM samples.
   - Decode the file with `AudioContext.decodeAudioData`; down-mix to mono by averaging all channel sample arrays.
   - Resample to 16,000 Hz using an `OfflineAudioContext` with the computed frame count.
@@ -119,62 +119,62 @@ Build the Silent Reel browser application incrementally, starting from the proje
   - Perform all work asynchronously; never block the main thread synchronously.
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
 
-- [ ] 15. Write unit tests for `decodeAudio()` in `tests/audioDecoder.test.ts`
-  - [ ]* 15.1 Test that a single-channel buffer passes through unchanged (mono identity)
+- [x] 15. Write unit tests for `decodeAudio()` in `tests/audioDecoder.test.ts`
+  - [x]* 15.1 Test that a single-channel buffer passes through unchanged (mono identity)
     - _Requirements: 3.2_
-  - [ ]* 15.2 Test that a 2-channel buffer is averaged correctly per sample
+  - [x]* 15.2 Test that a 2-channel buffer is averaged correctly per sample
     - **Property 10: Audio Channel Down-Mix**
     - **Validates: Requirements 3.2**
-  - [ ]* 15.3 Test that a `decodeAudioData` rejection surfaces as an `AudioDecodeError`
+  - [x]* 15.3 Test that a `decodeAudioData` rejection surfaces as an `AudioDecodeError`
     - _Requirements: 3.5_
 
-- [ ] 16. Implement `transcribe.worker.ts` in `src/workers/`
+- [x] 16. Implement `transcribe.worker.ts` in `src/workers/`
   - Add a `detectBackend()` async function that checks `navigator.gpu`, requests an adapter, and returns `"webgpu"` or `"wasm"`.
   - Handle a `load` message: call `detectBackend()`, initialise the `@huggingface/transformers` pipeline with `progress_callback`, post `progress` messages during download, then post `ready`.
   - Handle a `transcribe` message: run inference with `return_timestamps: "word"`, `chunk_length_s: 30`, `stride_length_s: 5`; map `chunks` to `TranscriptWord[]`; post `result`.
   - Wrap both handlers in `try/catch`; on failure post a typed `error` message with a `TranscriptionErrorCode`.
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.6, 4.7, 4.8_
 
-- [ ] 17. Write a compile-time type-correctness test for the worker message protocol in `tests/workerProtocol.test.ts`
-  - [ ]* 17.1 Assert that all `MainToWorkerMessage` and `WorkerToMainMessage` variants from `types.ts` are exhaustively handled via discriminated-union narrowing (TypeScript compile check, no runtime assertion needed)
+- [x] 17. Write a compile-time type-correctness test for the worker message protocol in `tests/workerProtocol.test.ts`
+  - [x]* 17.1 Assert that all `MainToWorkerMessage` and `WorkerToMainMessage` variants from `types.ts` are exhaustively handled via discriminated-union narrowing (TypeScript compile check, no runtime assertion needed)
     - _Requirements: 4.6, 4.7_
 
-- [ ] 18. Implement `renderIntertitle()` in `src/render/intertitleRenderer.ts`
+- [x] 18. Implement `renderIntertitle()` in `src/render/intertitleRenderer.ts`
   - Fill the canvas black; stroke a double-rule border in `#b8913f` inset 24 px and 32 px from each edge, with the outer stroke at `lineWidth: 3` and the inner at `lineWidth: 1`.
   - Draw a 10×10 px diamond ornament at each outer-border corner filled in `#b8913f`.
   - Compute initial font size as `Math.min(width, height) * 0.07`; word-wrap `card.text` using `ctx.measureText` so no line exceeds `width - 80` px; centre the text block vertically in the inner frame.
   - Render text in `#efe6d2` using Cormorant Garamond; guard against empty text (render frame only).
   - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.7_
 
-- [ ] 19. Write unit tests for `renderIntertitle()` in `tests/intertitleRenderer.test.ts`
-  - [ ]* 19.1 Test that `renderIntertitle()` calls `fillRect` with black before any stroke call (background painted first)
+- [x] 19. Write unit tests for `renderIntertitle()` in `tests/intertitleRenderer.test.ts`
+  - [x]* 19.1 Test that `renderIntertitle()` calls `fillRect` with black before any stroke call (background painted first)
     - _Requirements: 9.1_
-  - [ ]* 19.2 Test that `renderIntertitle()` calls `strokeRect` at least twice (double border)
+  - [x]* 19.2 Test that `renderIntertitle()` calls `strokeRect` at least twice (double border)
     - _Requirements: 9.2_
-  - [ ]* 19.3 Test that `renderIntertitle()` sets `fillStyle` to `#efe6d2` before calling `fillText` for a non-empty card
+  - [x]* 19.3 Test that `renderIntertitle()` sets `fillStyle` to `#efe6d2` before calling `fillText` for a non-empty card
     - _Requirements: 9.4_
-  - [ ]* 19.4 Test that `renderIntertitle()` does not call `fillText` when `card.text` is empty
+  - [x]* 19.4 Test that `renderIntertitle()` does not call `fillText` when `card.text` is empty
     - _Requirements: 9.7_
 
-- [ ] 20. Define named `FilmLook` presets in `src/core/filmLookPresets.ts`
+- [x] 20. Define named `FilmLook` presets in `src/core/filmLookPresets.ts`
   - Export `FILM_LOOK_PRESETS` as a `Record<string, FilmLook>` containing `"Classic Sepia"` and `"Nitrate BW"` with values matching the design specification.
   - _Requirements: 10.9_
 
-- [ ] 21. Write unit tests for `FilmLook` presets in `tests/filmLook.test.ts`
-  - [ ]* 21.1 Test that both `"Classic Sepia"` and `"Nitrate BW"` presets are present in `FILM_LOOK_PRESETS`
+- [x] 21. Write unit tests for `FilmLook` presets in `tests/filmLook.test.ts`
+  - [x]* 21.1 Test that both `"Classic Sepia"` and `"Nitrate BW"` presets are present in `FILM_LOOK_PRESETS`
     - _Requirements: 10.9_
-  - [ ]* 21.2 **Property 9: FilmLook Uniform Range** — for all numeric fields of both presets, values are within [0.0, 1.0]
+  - [x]* 21.2 **Property 9: FilmLook Uniform Range** — for all numeric fields of both presets, values are within [0.0, 1.0]
     - **Property 9: FilmLook Uniform Range**
     - **Validates: Requirements 10.2, 10.4, 10.5, 10.6, 10.7, 10.8**
 
-- [ ] 22. Implement `FilmShaderPipeline` in `src/render/filmShader.ts`
+- [x] 22. Implement `FilmShaderPipeline` in `src/render/filmShader.ts`
   - Compile the vertex shader (full-screen quad, pass-through UV) and fragment shader (gate weave → sample → luminance → sepia/BW → grain → scratches → flicker → vignette → output) as inline GLSL strings.
   - Expose a constructor that accepts a `<canvas>` and sets `unsupported = true` if `getContext("webgl2")` returns null.
   - Expose a `draw(source: VideoFrame | HTMLVideoElement, look: FilmLook, timeSeconds: number)` method that uploads the texture, sets all uniforms, and calls `gl.drawArrays`.
   - Before setting uniforms, override `flickerStrength` and `gateWeaveAmplitude` to `0` when `window.matchMedia("(prefers-reduced-motion: reduce)").matches`.
   - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.10, 11.6, 13.3_
 
-- [ ] 23. Checkpoint — ensure all core-logic and renderer tests pass
+- [x] 23. Checkpoint — ensure all core-logic and renderer tests pass
   - Run `npm test` and confirm zero failures across all test files created so far.
 
 - [ ] 24. Implement `DropScreen` component in `src/ui/DropScreen.tsx`
