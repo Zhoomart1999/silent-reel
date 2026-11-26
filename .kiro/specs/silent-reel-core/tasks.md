@@ -38,44 +38,44 @@ Build the Silent Reel browser application incrementally, starting from the proje
   - Ensure `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` each exit with code 0.
   - _Requirements: 1.6_
 
-- [ ] 6. Define all shared TypeScript types in `src/core/types.ts`
+- [x] 6. Define all shared TypeScript types in `src/core/types.ts`
   - Define `TranscriptWord`, `IntertitleCard`, `VideoSegment`, `CardSegment`, `TimelineSegment` (discriminated union), `FilmLook`, `AppScreen` enum, and `AppState`.
   - Define `MainToWorkerMessage` and `WorkerToMainMessage` discriminated unions with all message variants from the design's worker protocol table.
   - Define `TranscriptionErrorCode` union type and `AudioDecodeError` class.
   - _Requirements: 2.1, 3.4, 3.5, 4.6, 4.7, 5.1, 7.1, 10.2_
 
-- [ ] 7. Implement `segmentTranscript()` in `src/core/segmentation.ts`
+- [x] 7. Implement `segmentTranscript()` in `src/core/segmentation.ts`
   - Implement the greedy 12-word packing algorithm: accumulate words up to 12, then emit a card and reset.
   - Compute `durationSeconds` as `Math.max(words.length / 2.5, 1.5)` for each card.
   - Set each card's `startTime` to the `startTime` of its first word; generate a stable `id` via `crypto.randomUUID()`.
   - Return `[]` for empty input; no DOM or browser API calls.
   - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5_
 
-- [ ] 8. Write unit tests for `segmentTranscript()` in `tests/segmentation.test.ts`
-  - [ ]* 8.1 Test empty transcript returns `[]`
+- [x] 8. Write unit tests for `segmentTranscript()` in `tests/segmentation.test.ts`
+  - [x]* 8.1 Test empty transcript returns `[]`
     - _Requirements: 5.1_
-  - [ ]* 8.2 Test a single-word transcript produces one card with text equal to the word
+  - [x]* 8.2 Test a single-word transcript produces one card with text equal to the word
     - _Requirements: 5.1, 5.6_
-  - [ ]* 8.3 Test exactly 12 words produce one card; 13 words produce two cards
+  - [x]* 8.3 Test exactly 12 words produce one card; 13 words produce two cards
     - _Requirements: 5.2_
-  - [ ]* 8.4 Test duration formula: 1 word → 1.5 s, 5 words → 2.0 s, 12 words → 4.8 s
+  - [x]* 8.4 Test duration formula: 1 word → 1.5 s, 5 words → 2.0 s, 12 words → 4.8 s
     - _Requirements: 5.3_
 
-- [ ] 9. Write fast-check property tests for `segmentTranscript()` in `tests/segmentation.prop.test.ts`
-  - [ ]* 9.1 **Property 1: Word Coverage Round-Trip** — for any generated transcript, flattening all card word arrays must equal the original input words in order
+- [x] 9. Write fast-check property tests for `segmentTranscript()` in `tests/segmentation.prop.test.ts`
+  - [x]* 9.1 **Property 1: Word Coverage Round-Trip** — for any generated transcript, flattening all card word arrays must equal the original input words in order
     - **Property 1: Word Coverage Round-Trip**
     - **Validates: Requirements 5.1, 5.6, 6.2**
-  - [ ]* 9.2 **Property 2: Card Size Invariant** — for any generated transcript, every output card contains at most 12 words
+  - [x]* 9.2 **Property 2: Card Size Invariant** — for any generated transcript, every output card contains at most 12 words
     - **Property 2: Card Size Invariant**
     - **Validates: Requirements 5.2, 6.3**
-  - [ ]* 9.3 **Property 3: Card Duration Formula** — for any generated transcript, every card's `durationSeconds` equals `Math.max(wordCount / 2.5, 1.5)` and is strictly greater than zero
+  - [x]* 9.3 **Property 3: Card Duration Formula** — for any generated transcript, every card's `durationSeconds` equals `Math.max(wordCount / 2.5, 1.5)` and is strictly greater than zero
     - **Property 3: Card Duration Formula**
     - **Validates: Requirements 5.3, 6.4**
-  - [ ]* 9.4 **Property 4: Segmenter Start Time Assignment** — for any transcript with monotonically increasing timestamps, every card's `startTime` equals its first word's `startTime`
+  - [x]* 9.4 **Property 4: Segmenter Start Time Assignment** — for any transcript with monotonically increasing timestamps, every card's `startTime` equals its first word's `startTime`
     - **Property 4: Segmenter Start Time Assignment**
     - **Validates: Requirements 5.4**
 
-- [ ] 10. Implement `buildTimeline()` in `src/core/timeline.ts`
+- [x] 10. Implement `buildTimeline()` in `src/core/timeline.ts`
   - Sort cards by `startTime`; iterate with a floating `cursor` initialised to 0.
   - Before each card, if `cursor < card.startTime`, push a `VideoSegment` covering the gap.
   - Push a `CardSegment` for the card; advance `cursor` to `Math.max(cursor, card.startTime + card.durationSeconds)`.
@@ -84,31 +84,31 @@ Build the Silent Reel browser application incrementally, starting from the proje
   - No DOM or browser API calls.
   - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6_
 
-- [ ] 11. Write unit tests for `buildTimeline()` in `tests/timeline.test.ts`
-  - [ ]* 11.1 Test empty card array returns a single `VideoSegment` spanning the full duration
+- [x] 11. Write unit tests for `buildTimeline()` in `tests/timeline.test.ts`
+  - [x]* 11.1 Test empty card array returns a single `VideoSegment` spanning the full duration
     - _Requirements: 7.1, 7.3_
-  - [ ]* 11.2 Test a single card at t=0 produces a `CardSegment` then a `VideoSegment` with no gap
+  - [x]* 11.2 Test a single card at t=0 produces a `CardSegment` then a `VideoSegment` with no gap
     - _Requirements: 7.2, 7.5_
-  - [ ]* 11.3 Test a card at an interior time produces a leading `VideoSegment`, then a `CardSegment`, then a trailing `VideoSegment`
+  - [x]* 11.3 Test a card at an interior time produces a leading `VideoSegment`, then a `CardSegment`, then a trailing `VideoSegment`
     - _Requirements: 7.3, 7.4_
-  - [ ]* 11.4 Test two overlapping cards (second starts before first ends) produces non-overlapping output
+  - [x]* 11.4 Test two overlapping cards (second starts before first ends) produces non-overlapping output
     - _Requirements: 7.5_
 
-- [ ] 12. Write fast-check property tests for `buildTimeline()` in `tests/timeline.prop.test.ts`
-  - [ ]* 12.1 **Property 5: Timeline Non-Overlap Invariant** — for any valid card array and video duration, no two adjacent segments overlap (`segments[i].endTime <= segments[i+1].startTime`)
+- [x] 12. Write fast-check property tests for `buildTimeline()` in `tests/timeline.prop.test.ts`
+  - [x]* 12.1 **Property 5: Timeline Non-Overlap Invariant** — for any valid card array and video duration, no two adjacent segments overlap (`segments[i].endTime <= segments[i+1].startTime`)
     - **Property 5: Timeline Non-Overlap Invariant**
     - **Validates: Requirements 7.5, 8.2**
-  - [ ]* 12.2 **Property 6: Timeline Sort Order Invariant** — for any valid inputs, all segments are sorted in strictly ascending order by `startTime`
+  - [x]* 12.2 **Property 6: Timeline Sort Order Invariant** — for any valid inputs, all segments are sorted in strictly ascending order by `startTime`
     - **Property 6: Timeline Sort Order Invariant**
     - **Validates: Requirements 7.4, 8.3**
-  - [ ]* 12.3 **Property 7: Timeline Total Duration Invariant** — for any valid inputs, the sum of all segment durations equals `videoDurationSeconds` within ±0.001 s
+  - [x]* 12.3 **Property 7: Timeline Total Duration Invariant** — for any valid inputs, the sum of all segment durations equals `videoDurationSeconds` within ±0.001 s
     - **Property 7: Timeline Total Duration Invariant**
     - **Validates: Requirements 7.3, 8.4**
-  - [ ]* 12.4 **Property 8: Timeline Card Coverage** — for any valid inputs, every input `IntertitleCard` appears as exactly one `CardSegment` in the output
+  - [x]* 12.4 **Property 8: Timeline Card Coverage** — for any valid inputs, every input `IntertitleCard` appears as exactly one `CardSegment` in the output
     - **Property 8: Timeline Card Coverage**
     - **Validates: Requirements 7.2, 8.5**
 
-- [ ] 13. Checkpoint — ensure segmentation and timeline tests pass
+- [x] 13. Checkpoint — ensure segmentation and timeline tests pass
   - Run `npm test` and confirm all tests in `tests/segmentation*.ts` and `tests/timeline*.ts` pass.
 
 - [ ] 14. Implement `decodeAudio()` in `src/audio/decode.ts`
