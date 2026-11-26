@@ -1,0 +1,28 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "typecheck-on-save",
+      "description": "Type-check the project whenever the agent saves a TypeScript file.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.(ts|tsx)$",
+      "action": { "type": "command", "command": "npm run typecheck --silent" },
+      "timeout": 120
+    },
+    {
+      "name": "core-tests-on-save",
+      "description": "Run unit and property-based tests when pure core logic changes.",
+      "trigger": "PostFileSave",
+      "matcher": "src/core/.*\\.ts$",
+      "action": { "type": "command", "command": "npx vitest run --reporter=dot" },
+      "timeout": 180
+    },
+    {
+      "name": "full-check-on-stop",
+      "description": "Before the agent finishes a turn, lint, test and build must pass.",
+      "trigger": "Stop",
+      "action": { "type": "command", "command": "npm run lint --silent && npm test --silent && npm run build --silent" },
+      "timeout": 300
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+/* Silent Reel — Design System Tokens */
+
+:root {
+  /* Colour palette */
+  --color-velvet: #0d0b0a;
+  --color-cream: #efe6d2;
+  --color-gold: #b8913f;
+  --color-crimson: #6e1414;
+  --color-silver: #c9c9c9;
+
+  /* Typography */
+  --font-display: "Limelight", serif;
+  --font-heading: "Poiret One", sans-serif;
+  --font-body: "Cormorant Garamond", serif;
+
+  /* Spacing */
+  --spacing-base: 8px;
+
+  /* Radius */
+  --radius-card: 4px;
+}

@@ -1,0 +1,24 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "a11y-review-ui",
+      "description": "Review every changed UI component for accessibility and the 1920s design system.",
+      "trigger": "PostFileSave",
+      "matcher": "src/ui/.*\\.tsx$",
+      "action": {
+        "type": "agent",
+        "prompt": "Review the component you just saved against .kiro/steering/design-system.md: keyboard access, visible focus, WCAG AA contrast, aria labels, and prefers-reduced-motion. Fix any problem you find."
+      }
+    },
+    {
+      "name": "readme-sync",
+      "description": "Keep README features and the 'How Kiro was used' section in sync with finished spec tasks.",
+      "trigger": "PostTaskExecution",
+      "action": {
+        "type": "agent",
+        "prompt": "A spec task just finished. Update README.md: the feature list, and a short line in the 'How Kiro was used' section naming the spec and task. Keep it concise and in English."
+      }
+    }
+  ]
+}
