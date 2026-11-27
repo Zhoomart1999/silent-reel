@@ -177,7 +177,7 @@ Build the Silent Reel browser application incrementally, starting from the proje
 - [x] 23. Checkpoint — ensure all core-logic and renderer tests pass
   - Run `npm test` and confirm zero failures across all test files created so far.
 
-- [ ] 24. Implement `DropScreen` component in `src/ui/DropScreen.tsx`
+- [x] 24. Implement `DropScreen` component in `src/ui/DropScreen.tsx`
   - Render a drag-and-drop zone and an `<input type="file">` accepting `video/mp4,video/webm,video/quicktime`.
   - On file selection, validate MIME type; if invalid, display an inline error and stay on the screen.
   - Load a hidden `<video>` element to read `duration`; if duration > 90 s, display the 90-second limit error.
@@ -185,21 +185,21 @@ Build the Silent Reel browser application incrementally, starting from the proje
   - Apply `drop-zone--active` CSS class during drag-over.
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6_
 
-- [ ] 25. Implement the top-level `App` component with `useReducer` state machine in `src/ui/App.tsx`
+- [x] 25. Implement the top-level `App` component with `useReducer` state machine in `src/ui/App.tsx`
   - Define the reducer handling all actions from the design's action table: `FILE_ACCEPTED`, `FILE_ERROR`, `TRANSCRIBE_PROGRESS`, `TRANSCRIBE_COMPLETE`, `TRANSCRIBE_ERROR`, `CARD_TEXT_CHANGED`, `CARD_DELETED`, `CARDS_REORDERED`, `FILM_LOOK_CHANGED`, `GO_PREVIEW`, `GO_BACK`.
   - Render the correct screen component based on `state.screen`.
   - On `TRANSCRIBE_COMPLETE`, call `segmentTranscript()` and `buildTimeline()` to populate `state.cards` and `state.timeline`.
   - On `CARD_TEXT_CHANGED`, `CARD_DELETED`, and `CARDS_REORDERED`, re-invoke `buildTimeline()` and update `state.timeline`.
   - _Requirements: 2.1, 4.6, 5.1, 7.1, 11.1, 12.2_
 
-- [ ] 26. Implement `TranscribeScreen` component in `src/ui/TranscribeScreen.tsx`
+- [x] 26. Implement `TranscribeScreen` component in `src/ui/TranscribeScreen.tsx`
   - On mount, call `decodeAudio()` with the accepted file, then transfer the resulting `Float32Array` to `TranscribeWorker` via `postMessage` with the buffer as a `Transferable`.
   - Display a `<progress>` element bound to `transcribeProgress.loaded / transcribeProgress.total`; update on `progress` worker messages.
   - Show the backend in use ("Processing with WebGPU" / "Processing with WASM") received from the worker's `ready` message payload.
   - On `result` message, dispatch `TRANSCRIBE_COMPLETE`; on `error` message, dispatch `TRANSCRIBE_ERROR` and show the error with a retry button that dispatches `GO_BACK`.
   - _Requirements: 4.2, 4.3, 4.4, 4.5, 4.7, 3.6_
 
-- [ ] 27. Implement `EditCardsScreen` component in `src/ui/EditCardsScreen.tsx`
+- [x] 27. Implement `EditCardsScreen` component in `src/ui/EditCardsScreen.tsx`
   - Render an ordered list of card editors, each with a `<textarea>` for card text, a word-count badge, and a duration badge that updates in real time using `Math.max(wordCount / 2.5, 1.5)`.
   - On each keystroke, count words; if > 12, show an inline validation message and do not dispatch `CARD_TEXT_CHANGED`.
   - Implement drag-and-drop reorder using the HTML5 `draggable` API; dispatch `CARDS_REORDERED` on drop.
@@ -207,7 +207,7 @@ Build the Silent Reel browser application incrementally, starting from the proje
   - Render a "Preview" button that dispatches `GO_PREVIEW`.
   - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5, 12.6_
 
-- [ ] 28. Implement `PreviewScreen` component in `src/ui/PreviewScreen.tsx`
+- [x] 28. Implement `PreviewScreen` component in `src/ui/PreviewScreen.tsx`
   - Lay out proscenium chrome: two `<div>` panels styled as `#6e1414` curtains flanking a central `<canvas>` with a 9:16 aspect ratio capped to viewport height.
   - On each `requestAnimationFrame`, compare `performance.now()` to the active `TimelineSegment`'s time range; for a `VideoSegment`, call `FilmShaderPipeline.draw`; for a `CardSegment`, call `renderIntertitle()`.
   - Render play/pause `<button>` and a seek `<input type="range">` bound to the playback cursor.
@@ -215,13 +215,13 @@ Build the Silent Reel browser application incrementally, starting from the proje
   - If `FilmShaderPipeline.unsupported` is true, display the WebGL2 fallback message and continue rendering without the shader.
   - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 10.10_
 
-- [ ] 29. Add accessibility attributes and keyboard navigation
+- [x] 29. Add accessibility attributes and keyboard navigation
   - Add `aria-label` attributes to all icon-only controls (play/pause, delete, drag handle) and to all `<canvas>` elements.
   - Ensure all interactive controls receive visible focus rings via CSS (`:focus-visible` outline).
   - Verify that tab order follows logical DOM order on all four screens.
   - _Requirements: 13.1, 13.2, 13.6_
 
-- [ ] 30. Add `README.md` to the repository root
+- [x] 30. Add `README.md` to the repository root
   - Document: what Silent Reel is, how to run locally (`npm install && npm run dev`), how Kiro was used in development, and the MIT license.
   - _Requirements: 15.3_
 
