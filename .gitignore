@@ -4,3 +4,4 @@ dist-types/
 *.log
 .DS_Store
 .env*
+public/__test.mp4

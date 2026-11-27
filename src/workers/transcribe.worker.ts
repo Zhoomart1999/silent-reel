@@ -13,6 +13,10 @@ import type {
   WorkerToMainMessage,
   TranscriptWord,
 } from "@core/types.js";
+import {
+  interpolateWords,
+  type SegmentTimestamp,
+} from "@core/interpolateWords.js";
 
 // ---------------------------------------------------------------------------
 // Backend detection
@@ -89,7 +93,9 @@ async function handleLoad(): Promise<void> {
 
     whisperPipeline = await pipelineFactory(
       "automatic-speech-recognition",
-      "onnx-community/whisper-base",
+      // whisper-base_timestamped is exported with output_attentions=True,
+      // which is required for word-level timestamps.
+      "onnx-community/whisper-base_timestamped",
       {
         device: backend,
         // 8-bit quantisation on WASM to cut download size / memory
@@ -138,6 +144,7 @@ async function handleTranscribe(audio: Float32Array): Promise<void> {
     return;
   }
 
+  // --- Attempt 1: word-level timestamps ---
   try {
     const output = await whisperPipeline(audio, {
       return_timestamps: "word",
@@ -146,9 +153,7 @@ async function handleTranscribe(audio: Float32Array): Promise<void> {
     });
 
     const transcript: TranscriptWord[] = (output.chunks ?? [])
-      .filter(
-        (c) => c.timestamp[0] !== null && c.timestamp[1] !== null,
-      )
+      .filter((c) => c.timestamp[0] !== null && c.timestamp[1] !== null)
       .map((c) => ({
         text: c.text.trim(),
         startTime: c.timestamp[0] as number,
@@ -157,10 +162,53 @@ async function handleTranscribe(audio: Float32Array): Promise<void> {
 
     const resultMsg: WorkerToMainMessage = { type: "result", transcript };
     self.postMessage(resultMsg);
-  } catch (err) {
+    return;
+  } catch (wordErr) {
+    // If word timestamps are unsupported (cross-attention not exported), fall
+    // through to the segment-level fallback rather than surfacing an error.
+    const msg = wordErr instanceof Error ? wordErr.message : String(wordErr);
+    const isCrossAttentionError =
+      msg.includes("cross attention") || msg.includes("output_attentions");
+    if (!isCrossAttentionError) {
+      // Unrelated error — report it immediately.
+      const errorMsg: WorkerToMainMessage = {
+        type: "error",
+        message: `Inference failed: ${msg}`,
+        code: "INFERENCE_FAILED",
+      };
+      self.postMessage(errorMsg);
+      return;
+    }
+    console.warn(
+      "[transcribe.worker] Word timestamps unavailable; retrying with segment timestamps.",
+      msg,
+    );
+  }
+
+  // --- Attempt 2: segment-level timestamps + linear interpolation ---
+  try {
+    const output = await whisperPipeline(audio, {
+      return_timestamps: true,
+      chunk_length_s: 30,
+      stride_length_s: 5,
+    });
+
+    const segments: SegmentTimestamp[] = (output.chunks ?? [])
+      .filter((c) => c.timestamp[0] !== null && c.timestamp[1] !== null)
+      .map((c) => ({
+        text: c.text,
+        startTime: c.timestamp[0] as number,
+        endTime: c.timestamp[1] as number,
+      }));
+
+    const transcript = interpolateWords(segments);
+
+    const resultMsg: WorkerToMainMessage = { type: "result", transcript };
+    self.postMessage(resultMsg);
+  } catch (segErr) {
     const errorMsg: WorkerToMainMessage = {
       type: "error",
-      message: `Inference failed: ${String(err)}`,
+      message: `Inference failed: ${String(segErr)}`,
       code: "INFERENCE_FAILED",
     };
     self.postMessage(errorMsg);
